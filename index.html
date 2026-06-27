@@ -57,6 +57,8 @@ tr:hover td{background:#f8fafe}
 .sync.ok{background:#2e7d32}
 .sync.loc{background:rgba(255,255,255,.25)}
 .sync.err{background:#c0392b}
+.syncbtn{margin-top:5px;margin-left:5px;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:14px;font-size:10.5px;font-weight:700;padding:3px 10px;cursor:pointer}
+.syncbtn:hover{background:rgba(255,255,255,.32)}
 .foot{text-align:center;color:#9aa3b6;font-size:11px;margin:14px 0}
 .bigbtns{display:flex;gap:8px;flex-wrap:wrap}
 .addproj{background:#f6f8fd;border:1px solid #e3e8f2;border-radius:10px;padding:10px;margin-bottom:12px}
@@ -89,7 +91,7 @@ tr:hover td{background:#f8fafe}
       <h1>POWERGRID — Daily Work Tracker</h1>
       <p>CTDS-AP Safety · Daily Work Record</p>
     </div>
-    <div class="who">Arpit Saxena<br>Safety Officer<br><span id="today"></span><br><span id="syncpill" class="sync loc">Local</span></div>
+    <div class="who">Arpit Saxena<br>Safety Officer<br><span id="today"></span><br><span id="syncpill" class="sync loc">Local</span> <button class="syncbtn" onclick="syncNow()">\u21bb Sync now</button></div>
   </div>
 
   <div class="cards" id="cards"></div>
@@ -179,8 +181,15 @@ const CFG={
 /* passcode gate */
 (function(){ if(CFG.passcode){ if(sessionStorage.getItem("pg_ok")!=="1"){ var a=prompt("POWERGRID Tracker \u2014 enter passcode:"); if(a!==CFG.passcode){ document.documentElement.innerHTML="<body style=\"font-family:sans-serif;padding:48px;color:#333\">Access denied.</body>"; throw new Error("locked"); } sessionStorage.setItem("pg_ok","1"); } } })();
 /* cloud sync layer (Firebase Firestore) */
-let CLOUD=false, dbRef=null, lastTs=0, applying=false, pushT=null;
+let CLOUD=false, dbRef=null, applying=false, pushT=null, myWrite=null, lastSync=null;
 function setStatus(t,cls){var e=document.getElementById("syncpill");if(e){e.textContent=t;e.className="sync "+(cls||"")}}
+function applyCloud(d){
+  applying=true;
+  if(d.worklog){data=d.worklog;localStorage.setItem(LS,JSON.stringify(data));}
+  if(d.projects){PD=d.projects;localStorage.setItem(LSP,JSON.stringify(PD));}
+  applying=false; lastSync=new Date();
+  refreshProjSelects(); render(); setStatus("Synced \u2713","ok");
+}
 function initCloud(){
   try{
     if(!CFG.firebase.apiKey||CFG.firebase.apiKey.indexOf("PASTE")>-1||typeof firebase==="undefined"){setStatus("Local only","loc");return;}
@@ -189,24 +198,30 @@ function initCloud(){
     CLOUD=true; setStatus("Connecting\u2026","loc");
     dbRef.onSnapshot(function(snap){
       if(!snap.exists){ pushCloud(); return; }
-      var d=snap.data(); if((d.ts||0)<=lastTs) return;
-      applying=true;
-      if(d.worklog){data=d.worklog;localStorage.setItem(LS,JSON.stringify(data));}
-      if(d.projects){PD=d.projects;localStorage.setItem(LSP,JSON.stringify(PD));}
-      lastTs=d.ts||0; applying=false;
-      refreshProjSelects(); render(); setStatus("Synced \u2713","ok");
-    }, function(){ setStatus("Offline","loc"); });
+      var d=snap.data();
+      if(d.writeId && d.writeId===myWrite){ setStatus("Synced \u2713","ok"); return; }
+      applyCloud(d);
+    }, function(){ setStatus("Offline","err"); });
+    document.addEventListener("visibilitychange",function(){ if(!document.hidden) syncNow(true); });
+    window.addEventListener("online",function(){ syncNow(true); });
   }catch(e){ console.warn(e); setStatus("Local only","loc"); }
 }
 function pushCloud(){
   if(!CLOUD||applying) return;
   clearTimeout(pushT);
   pushT=setTimeout(function(){
-    lastTs=Date.now();
-    dbRef.set({worklog:data,projects:PD,ts:lastTs})
-      .then(function(){setStatus("Synced \u2713","ok")})
+    myWrite=Math.random().toString(36).slice(2)+Date.now();
+    dbRef.set({worklog:data,projects:PD,writeId:myWrite,ts:Date.now()})
+      .then(function(){lastSync=new Date();setStatus("Synced \u2713","ok")})
       .catch(function(){setStatus("Save failed","err")});
   },400);
+}
+function syncNow(silent){
+  if(!CLOUD){ if(!silent)alert("Cloud not configured (Local only)."); return; }
+  setStatus("Syncing\u2026","loc");
+  dbRef.get().then(function(snap){
+    if(snap.exists){ applyCloud(snap.data()); } else { pushCloud(); }
+  }).catch(function(){ setStatus("Offline","err"); });
 }
 const PROJECTS=[
  {n:"Safety Corpus Fund Proposal",s:"In Progress",p:60,pr:"High",u:"Note prepared; awaiting approval"},
