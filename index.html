@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POWERGRID Work Tracker — Online</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#f4f6fb;color:#1c2433;font-size:14px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:18px}
+.head{background:linear-gradient(135deg,#1f3864,#2e5496);color:#fff;border-radius:14px;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.head h1{font-size:20px;font-weight:700;letter-spacing:.2px}
+.head p{opacity:.85;font-size:12.5px;margin-top:3px}
+.head .who{text-align:right;font-size:12.5px;opacity:.9}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.card{background:#fff;border:1px solid #e3e8f2;border-radius:12px;padding:14px 16px;box-shadow:0 1px 2px rgba(20,40,80,.04)}
+.card .n{font-size:26px;font-weight:700;color:#1f3864}
+.card .l{font-size:11.5px;color:#6b7488;text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
+.card.green .n{color:#2e7d32}.card.amber .n{color:#b07000}.card.red .n{color:#c0392b}
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:1fr}}
+.panel{background:#fff;border:1px solid #e3e8f2;border-radius:14px;padding:16px 18px;margin-bottom:16px}
+.panel h2{font-size:14px;color:#1f3864;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.panel h2 .tag{margin-left:auto;font-size:11px;font-weight:500;color:#6b7488}
+label{display:block;font-size:11.5px;color:#55607a;margin:8px 0 3px;font-weight:600}
+input,select,textarea{width:100%;padding:8px 9px;border:1px solid #cdd5e6;border-radius:8px;font-size:13px;font-family:inherit;background:#fff;color:#1c2433}
+textarea{resize:vertical;min-height:38px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.btn{background:#2e5496;color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;margin-top:12px}
+.btn:hover{background:#24447b}
+.btn.sec{background:#eef1f8;color:#2e5496}
+.btn.sm{padding:5px 10px;font-size:11.5px;margin:0}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.filters input,.filters select{width:auto;flex:1;min-width:120px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:#6b7488;font-size:11px;text-transform:uppercase;letter-spacing:.3px;padding:7px 8px;border-bottom:2px solid #e3e8f2}
+td{padding:8px;border-bottom:1px solid #eef1f7;vertical-align:top}
+tr:hover td{background:#f8fafe}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.s-Completed{background:#dcf3e2;color:#1f7a37}.s-InProgress{background:#fdf0cf;color:#9a6a00}
+.s-Pending{background:#fde0e0;color:#b53636}.s-OnHold{background:#e7e9f0;color:#555f78}.s-Ongoing{background:#dde8fb;color:#2255a4}
+.p-High{color:#c0392b;font-weight:700}.p-Medium{color:#b07000;font-weight:600}.p-Low{color:#6b7488}
+.del{color:#c0392b;cursor:pointer;font-weight:700;border:none;background:none;font-size:14px}
+.proj{padding:9px 0;border-bottom:1px solid #eef1f7}
+.proj:last-child{border:none}
+.proj .pt{font-weight:600;font-size:12.5px;display:flex;justify-content:space-between;gap:8px}
+.bar{height:6px;background:#eaeef6;border-radius:6px;margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#2e5496,#4d82d6)}
+.meta{font-size:11px;color:#828ba0;margin-top:3px}
+.cal{padding:8px 0;border-bottom:1px solid #eef1f7;font-size:12.5px}
+.cal:last-child{border:none}
+.cal .d{color:#2e5496;font-weight:600;font-size:11.5px}
+.empty{color:#9aa3b6;font-size:12.5px;padding:14px 0;text-align:center}
+.sync{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:20px;font-size:10.5px;font-weight:700;background:rgba(255,255,255,.2);color:#fff}
+.sync.ok{background:#2e7d32}
+.sync.loc{background:rgba(255,255,255,.25)}
+.sync.err{background:#c0392b}
+.foot{text-align:center;color:#9aa3b6;font-size:11px;margin:14px 0}
+.bigbtns{display:flex;gap:8px;flex-wrap:wrap}
+.addproj{background:#f6f8fd;border:1px solid #e3e8f2;border-radius:10px;padding:10px;margin-bottom:12px}
+.addproj input,.addproj select{margin-bottom:6px}
+.addproj .row3{margin-bottom:0}
+.proj.focus{background:#f3f8ff;border-left:3px solid #2e5496;padding-left:9px;border-radius:6px}
+.proj.hold{opacity:.62}
+.hb{background:#e7e9f0;color:#555f78;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:10px;vertical-align:middle}
+.pb{background:#fdf0cf;color:#9a6a00;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:10px;vertical-align:middle}
+.notein{width:100%;margin-top:7px;padding:5px 8px;border:1px dashed #cdd5e6;border-radius:7px;font-size:11.5px;background:#fcfdff;color:#445}
+.notein:focus{border-style:solid;border-color:#2e5496;background:#fff}
+.notein::placeholder{color:#aab2c4;font-style:italic}
+.foc{background:#2e5496;color:#fff;font-size:9.5px;padding:1px 6px;border-radius:10px;letter-spacing:.4px;vertical-align:middle;font-weight:700}
+.pctrow{display:flex;align-items:center;gap:8px;margin-top:7px}
+.pctrow input[type=range]{flex:1;min-width:90px;accent-color:#2e5496;padding:0;height:16px}
+.pctl{display:flex;align-items:center;gap:6px;margin-top:7px;flex-wrap:wrap}
+.pctv{font-size:11px;font-weight:700;color:#2e5496;width:34px;text-align:right}
+.mini{width:auto;padding:3px 5px;font-size:11px;border-radius:6px}
+.cbtn{background:#dcf3e2;color:#1f7a37;border:none;border-radius:6px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer}
+.cbtn:hover{background:#bce6c8}
+.donehd{cursor:pointer;font-size:12px;font-weight:600;color:#1f7a37;margin-top:12px;padding-top:10px;border-top:1px dashed #cfd8e8;user-select:none}
+.doneitem{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;padding:5px 0;color:#6b7488}
+.doneitem a{color:#2e5496;cursor:pointer;text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <h1>POWERGRID — Daily Work Tracker</h1>
+      <p>CTDS-AP Safety · Daily Work Record</p>
+    </div>
+    <div class="who">Arpit Saxena<br>Safety Officer<br><span id="today"></span><br><span id="syncpill" class="sync loc">Local</span></div>
+  </div>
+
+  <div class="cards" id="cards"></div>
+
+  <div class="grid">
+    <div>
+      <div class="panel">
+        <h2>🗂 Projects & Initiatives <span class="tag" id="projcount"></span></h2>
+        <div class="addproj">
+          <input id="np_name" placeholder="New project / initiative…">
+          <div class="row3">
+            <select id="np_prio"><option>High</option><option>Medium</option><option>Low</option></select>
+            <select id="np_status"><option>Not Started</option><option>In Progress</option><option>Ongoing</option><option>Pending</option><option>On Hold</option></select>
+            <input type="number" id="np_pct" min="0" max="100" placeholder="% done">
+          </div>
+          <input id="np_note" placeholder="Note (optional)">
+          <button class="btn sm" onclick="addProject()">+ Add project</button>
+        </div>
+        <div id="projlist"></div>
+        <div id="projdone"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h2>➕ Log Work</h2>
+        <div class="row2">
+          <div><label>Date</label><input type="date" id="f_date"></div>
+          <div><label>Project / Area</label><select id="f_proj"></select></div>
+        </div>
+        <label>Task / Work done</label>
+        <input id="f_task" placeholder="e.g. Drafted WC Insurance note sheet">
+        <div class="row2">
+          <div><label>Status</label><select id="f_status"><option>Completed</option><option>In Progress</option><option>Pending</option><option>On Hold</option></select></div>
+          <div><label>Priority</label><select id="f_prio"><option>High</option><option>Medium</option><option>Low</option></select></div>
+        </div>
+        <div class="row2">
+          <div><label>Stakeholders</label><input id="f_stake" placeholder="ED, Finance, Site team"></div>
+          <div><label>Deadline</label><input type="date" id="f_due"></div>
+        </div>
+        <label>Impact / Outcome</label>
+        <textarea id="f_impact" placeholder="What was achieved / the result"></textarea>
+        <label>Next steps</label>
+        <textarea id="f_next" placeholder="Follow-up action"></textarea>
+        <button class="btn" onclick="addEntry()">Add to log</button>
+      </div>
+      <div class="panel">
+        <h2>📅 Upcoming (Calendar) <span class="tag">live</span></h2>
+        <div id="calllist"><div class="empty">Loading calendar…</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>📋 Work Log <span class="tag" id="logcount"></span></h2>
+    <div class="filters">
+      <input id="q" placeholder="Search…" oninput="render()">
+      <select id="fp" onchange="render()"><option value="">All projects</option></select>
+      <select id="fs" onchange="render()"><option value="">All statuses</option><option>Completed</option><option>In Progress</option><option>Pending</option><option>On Hold</option></select>
+    </div>
+    <div style="overflow-x:auto">
+    <table><thead><tr><th>Date</th><th>Project</th><th>Task</th><th>Status</th><th>Pri</th><th>Impact</th><th></th></tr></thead>
+    <tbody id="logbody"></tbody></table>
+    </div>
+    <div class="bigbtns"><button class="btn sec sm" onclick="exportCSV()">⬇ Export CSV</button></div>
+  </div>
+  <div class="foot">Cloud sync via Firebase — open the same URL on any device to view & update. Configure keys in the file (see setup guide).</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+const LS="pg_worklog_v1";
+/* ====== CLOUD CONFIG — paste your Firebase keys here (see SETUP guide) ====== */
+const CFG={
+  firebase:{
+    apiKey:"AIzaSyD_XEL186ArA4tJm7hNzxvSGnw2PNVjLLs",
+    authDomain:"powergrid-tracker.firebaseapp.com",
+    projectId:"powergrid-tracker",
+    storageBucket:"powergrid-tracker.firebasestorage.app",
+    messagingSenderId:"1044093676738",
+    appId:"1:1044093676738:web:144abdc354f0cd9b899f5b"
+  },
+  docId:"arpit-main",   // keep this SAME on every device so they share data
+  passcode:""           // optional: set a word here to lock the page
+};
+/* passcode gate */
+(function(){ if(CFG.passcode){ if(sessionStorage.getItem("pg_ok")!=="1"){ var a=prompt("POWERGRID Tracker \u2014 enter passcode:"); if(a!==CFG.passcode){ document.documentElement.innerHTML="<body style=\"font-family:sans-serif;padding:48px;color:#333\">Access denied.</body>"; throw new Error("locked"); } sessionStorage.setItem("pg_ok","1"); } } })();
+/* cloud sync layer (Firebase Firestore) */
+let CLOUD=false, dbRef=null, lastTs=0, applying=false, pushT=null;
+function setStatus(t,cls){var e=document.getElementById("syncpill");if(e){e.textContent=t;e.className="sync "+(cls||"")}}
+function initCloud(){
+  try{
+    if(!CFG.firebase.apiKey||CFG.firebase.apiKey.indexOf("PASTE")>-1||typeof firebase==="undefined"){setStatus("Local only","loc");return;}
+    firebase.initializeApp(CFG.firebase);
+    dbRef=firebase.firestore().collection("powergrid_tracker").doc(CFG.docId);
+    CLOUD=true; setStatus("Connecting\u2026","loc");
+    dbRef.onSnapshot(function(snap){
+      if(!snap.exists){ pushCloud(); return; }
+      var d=snap.data(); if((d.ts||0)<=lastTs) return;
+      applying=true;
+      if(d.worklog){data=d.worklog;localStorage.setItem(LS,JSON.stringify(data));}
+      if(d.projects){PD=d.projects;localStorage.setItem(LSP,JSON.stringify(PD));}
+      lastTs=d.ts||0; applying=false;
+      refreshProjSelects(); render(); setStatus("Synced \u2713","ok");
+    }, function(){ setStatus("Offline","loc"); });
+  }catch(e){ console.warn(e); setStatus("Local only","loc"); }
+}
+function pushCloud(){
+  if(!CLOUD||applying) return;
+  clearTimeout(pushT);
+  pushT=setTimeout(function(){
+    lastTs=Date.now();
+    dbRef.set({worklog:data,projects:PD,ts:lastTs})
+      .then(function(){setStatus("Synced \u2713","ok")})
+      .catch(function(){setStatus("Save failed","err")});
+  },400);
+}
+const PROJECTS=[
+ {n:"Safety Corpus Fund Proposal",s:"In Progress",p:60,pr:"High",u:"Note prepared; awaiting approval"},
+ {n:"WC Insurance Policy",s:"In Progress",p:70,pr:"High",u:"Quotation done; approval routing"},
+ {n:"NSCI Safety Award 2026",s:"In Progress",p:75,pr:"Medium",u:"Applied; payment in progress"},
+ {n:"55th National Safety Week 2026",s:"Completed",p:100,pr:"High",u:"Celebrated & report submitted"},
+ {n:"One Day Safety Training",s:"Completed",p:100,pr:"Medium",u:"Conducted; payment closed"},
+ {n:"Safety Kit Procurement (AMC)",s:"In Progress",p:65,pr:"High",u:"Admin approval stage"},
+ {n:"PPE Proposal (Tawang/Tezu)",s:"In Progress",p:50,pr:"Medium",u:"GeM offers collected; e-note WIP"},
+ {n:"NSC HSE Diary 2026",s:"Completed",p:100,pr:"Low",u:"Procured & distributed"},
+ {n:"Recovery — Neccon (Likabali)",s:"In Progress",p:55,pr:"High",u:"Committee finalisation pending"},
+ {n:"Penalty — Flowmore (SS-05)",s:"In Progress",p:45,pr:"Medium",u:"Recovery note drafting"},
+ {n:"Recovery — Gerukamukh SO",s:"In Progress",p:40,pr:"Medium",u:"Proposal drafted"},
+ {n:"Safety Vehicle In-Principle",s:"In Progress",p:30,pr:"Medium",u:"Draft note prepared"},
+ {n:"Monthly Activity & Audits",s:"Ongoing",p:80,pr:"High",u:"Master tracker maintained"},
+ {n:"Near Miss Reporting",s:"Ongoing",p:80,pr:"Medium",u:"Reports collated"},
+ {n:"Accident Study (11 Jun 26)",s:"Completed",p:100,pr:"High",u:"Root cause documented"},
+ {n:"Electrical Safety Day 2026",s:"In Progress",p:60,pr:"High",u:"Material being finalised"},
+ {n:"Safety Training Presentations",s:"Ongoing",p:70,pr:"Medium",u:"Lecture series & PPTs"},
+ {n:"Other / Admin",s:"Ongoing",p:0,pr:"Low",u:""}
+];
+// ---- live project state (saved on device) ----
+const LSP="pg_proj_v2";
+function todayStr(){return new Date().toISOString().slice(0,10)}
+function seedProj(){let active=[],done=[];PROJECTS.forEach((p,i)=>{if(p.n=="Other / Admin")return;let o={id:"s"+i,n:p.n,pr:p.pr,p:p.p,s:p.s,u:p.u};if(p.s=="Completed"){o.done=todayStr();done.push(o)}else active.push(o)});return{active,done}}
+function loadProj(){try{let d=JSON.parse(localStorage.getItem(LSP));if(d&&d.active)return d}catch(e){}let s=seedProj();localStorage.setItem(LSP,JSON.stringify(s));return s}
+let PD=loadProj();
+function saveProj(){localStorage.setItem(LSP,JSON.stringify(PD));pushCloud()}
+const PW={High:0,Medium:1,Low:2};
+const opt=(arr,sel)=>arr.map(o=>`<option${o==sel?" selected":""}>${o}</option>`).join("");
+const esc=s=>(s||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+function setNote(id,v){let p=PD.active.find(x=>x.id==id);if(p){p.u=v;saveProj()}}
+function activeNames(){let s=new Set();PD.active.forEach(p=>s.add(p.n));s.add("Other / Admin");return[...s]}
+function filterNames(){let s=new Set();PD.active.forEach(p=>s.add(p.n));PD.done.forEach(p=>s.add(p.n));(typeof data!=="undefined"?data:[]).forEach(d=>d.proj&&s.add(d.proj));s.add("Other / Admin");return[...s]}
+function refreshProjSelects(){
+ let an=activeNames();let a=f_proj.value;f_proj.innerHTML=an.map(n=>`<option>${n}</option>`).join("");f_proj.value=an.includes(a)?a:an[0];
+ let fn=filterNames();let b=fp.value;fp.innerHTML='<option value="">All projects</option>'+fn.map(n=>`<option>${n}</option>`).join("");fp.value=fn.includes(b)?b:"";
+}
+function addProject(){let n=np_name.value.trim();if(!n){np_name.focus();return}PD.active.push({id:"p"+Date.now(),n,pr:np_prio.value,p:parseInt(np_pct.value)||0,s:np_status.value,u:np_note.value.trim()});np_name.value="";np_note.value="";np_pct.value="";saveProj();refreshProjSelects();render()}
+function setPct(id,v){let p=PD.active.find(x=>x.id==id);if(p){p.p=Math.max(0,Math.min(100,parseInt(v)||0));if(p.p>=100){completeProj(id);return}saveProj();renderProjects()}}
+function setStat(id,v){let p=PD.active.find(x=>x.id==id);if(p){p.s=v;saveProj();renderProjects()}}
+function setPrio(id,v){let p=PD.active.find(x=>x.id==id);if(p){p.pr=v;saveProj();renderProjects()}}
+function completeProj(id){let i=PD.active.findIndex(x=>x.id==id);if(i>-1){let p=PD.active.splice(i,1)[0];p.p=100;p.s="Completed";p.done=todayStr();PD.done.unshift(p);saveProj();refreshProjSelects();render()}}
+function delProj(id){if(confirm("Remove this project from the list?")){PD.active=PD.active.filter(x=>x.id!=id);saveProj();renderProjects()}}
+function restoreProj(id){let i=PD.done.findIndex(x=>x.id==id);if(i>-1){let p=PD.done.splice(i,1)[0];p.s="In Progress";if(p.p>=100)p.p=90;delete p.done;PD.active.push(p);saveProj();refreshProjSelects();render()}}
+let showDone=false;
+function toggleDone(){showDone=!showDone;renderProjects()}
+function renderProjects(){
+ let rank=p=>p.s=="On Hold"?2:(p.s=="Pending"?1:0);
+ let act=PD.active.slice().sort((a,b)=>(rank(a)-rank(b))||(PW[a.pr]-PW[b.pr])||(a.p-b.p));
+ let nHold=act.filter(p=>p.s=="On Hold").length, nPend=act.filter(p=>p.s=="Pending").length;
+ projcount.textContent=act.length+" active · "+PD.done.length+" done"+(nPend?" · "+nPend+" pending":"")+(nHold?" · "+nHold+" on hold":"");
+ projlist.innerHTML=act.length?act.map((p,idx)=>{let foc=idx==0&&rank(p)==0;let badge=p.s=="On Hold"?'<span class="hb">On Hold</span> ':(p.s=="Pending"?'<span class="pb">Pending</span> ':"");return `<div class="proj${foc?" focus":""}${p.s=="On Hold"?" hold":""}">
+   <div class="pt"><span>${foc?'<span class="foc">▶ FOCUS</span> ':""}${badge}${p.n}</span><button class="del" title="remove" onclick="delProj('${p.id}')">×</button></div>
+   <div class="pctrow">
+     <input type="range" min="0" max="100" step="5" value="${p.p}" oninput="setPct('${p.id}',this.value)" title="Drag to update progress — 100% marks it done">
+     <span class="pctv">${p.p}%</span>
+   </div>
+   <div class="pctl">
+     <select class="mini p-${p.pr}" onchange="setPrio('${p.id}',this.value)">${opt(["High","Medium","Low"],p.pr)}</select>
+     <select class="mini" onchange="setStat('${p.id}',this.value)">${opt(["Not Started","In Progress","Ongoing","Pending","On Hold"],p.s)}</select>
+     <button class="cbtn" onclick="completeProj('${p.id}')">✓ Done</button>
+   </div>
+   <input class="notein" value="${esc(p.u)}" placeholder="✎ remark / update for self-reference…" onchange="setNote('${p.id}',this.value)">
+ </div>`}).join(""):'<div class="empty">No active projects — add one above 🎉</div>';
+ projdone.innerHTML=PD.done.length?`<div class="donehd" onclick="toggleDone()">✓ ${PD.done.length} completed ${showDone?"▲":"▼"}</div>`+(showDone?PD.done.map(p=>`<div class="doneitem"><span>${p.n}</span><span class="meta">${p.done||""} · <a onclick="restoreProj('${p.id}')">restore</a></span></div>`).join(""):""):"";
+}
+const SEED=[
+ {date:"2026-06-23",proj:"Safety Audit",task:"Prepared Safety Audit email & PPT review for June 2026",status:"Completed",prio:"High",hrs:5,stake:"ED, Region",impact:"Audit pack ready for management review",next:"Send to ED",due:"2026-06-25"},
+ {date:"2026-06-23",proj:"Other / Admin",task:"Drafted Advisory Mail for CTDS-AP (final)",status:"Completed",prio:"Medium",hrs:3,stake:"Site in-charges",impact:"Safety advisory finalised",next:"Circulate to sites",due:""},
+ {date:"2026-06-17",proj:"NSCI Safety Award 2026",task:"NSCI award application & registration follow-up",status:"In Progress",prio:"Medium",hrs:3,stake:"Sr GM Safety, NSC",impact:"Application progressed",next:"Track confirmation",due:"2026-07-31"},
+ {date:"2026-06-11",proj:"Accident Study (11 Jun 26)",task:"Accident study & root-cause documentation",status:"Completed",prio:"High",hrs:6,stake:"Safety Cell",impact:"Learnings captured",next:"Issue advisory",due:"2026-06-20"},
+ {date:"2026-06-05",proj:"WC Insurance Policy",task:"WC Insurance note sheet & GeM quotation review",status:"In Progress",prio:"High",hrs:4,stake:"Finance, Insurer",impact:"Renewal advanced",next:"Finalise note",due:"2026-06-30"},
+ {date:"2026-05-29",proj:"Safety Corpus Fund Proposal",task:"Prepared Safety Corpus Fund proposal note",status:"Completed",prio:"High",hrs:5,stake:"ED, Finance",impact:"Proposal drafted",next:"Submit for approval",due:"2026-06-15"},
+ {date:"2026-05-28",proj:"Other / Admin",task:"Meeting with Mahtab Alam on site safety coordination",status:"Completed",prio:"High",hrs:2,stake:"Mahtab Alam",impact:"Action points agreed",next:"Circulate minutes",due:""},
+ {date:"2026-05-04",proj:"Monthly Activity & Audits",task:"Site visit at CTDS-AP for safety inspection",status:"Completed",prio:"High",hrs:8,stake:"CTDS Mgmt, Site",impact:"Safety gaps identified",next:"Compile report",due:""}
+];
+
+let data=load();
+function load(){try{let d=JSON.parse(localStorage.getItem(LS));if(d&&d.length)return d}catch(e){}localStorage.setItem(LS,JSON.stringify(SEED));return SEED.slice()}
+function save(){localStorage.setItem(LS,JSON.stringify(data));pushCloud()}
+const cls=s=>"s-"+s.replace(/\s/g,"");
+function fmt(d){if(!d)return"";let x=new Date(d+"T00:00");return x.toLocaleDateString("en-IN",{day:"2-digit",month:"short"})}
+
+function initSelects(){
+ refreshProjSelects();
+ f_date.value=new Date().toISOString().slice(0,10);
+ today.textContent=new Date().toLocaleDateString("en-IN",{weekday:"short",day:"2-digit",month:"short",year:"numeric"});
+}
+function addEntry(){
+ if(!f_task.value.trim()){f_task.focus();return}
+ data.unshift({date:f_date.value,proj:f_proj.value,task:f_task.value.trim(),status:f_status.value,prio:f_prio.value,stake:f_stake.value.trim(),impact:f_impact.value.trim(),next:f_next.value.trim(),due:f_due.value});
+ save();["f_task","f_stake","f_impact","f_next","f_due"].forEach(id=>document.getElementById(id).value="");
+ render();
+}
+function del(i){if(confirm("Delete this entry?")){data.splice(i,1);save();render()}}
+
+function weekStart(){let d=new Date();let n=(d.getDay()+6)%7;d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)}
+function render(){
+ let total=data.length, comp=data.filter(d=>d.status=="Completed").length, prog=data.filter(d=>d.status=="In Progress").length;
+ let ws=weekStart(), wk=data.filter(d=>d.date>=ws), wkh=wk.reduce((a,b)=>a+(+b.hrs||0),0);
+ cards.innerHTML=[
+  ["",total,"Items logged"],["green",comp,"Completed"],["amber",prog,"In progress"],
+  ["",wk.length,"Logged this week"]
+ ].map(c=>`<div class="card ${c[0]}"><div class="n">${c[1]}</div><div class="l">${c[2]}</div></div>`).join("");
+
+ let q=document.getElementById("q").value.toLowerCase(),fpv=fp.value,fsv=fs.value;
+ let rows=data.map((d,i)=>({d,i})).filter(o=>{let d=o.d;
+   return (!fpv||d.proj==fpv)&&(!fsv||d.status==fsv)&&(!q||(d.task+d.proj+d.impact+d.stake).toLowerCase().includes(q))});
+ logcount.textContent=rows.length+" / "+total;
+ logbody.innerHTML=rows.length?rows.map(o=>{let d=o.d;return `<tr>
+   <td>${fmt(d.date)}</td><td>${d.proj}</td><td>${d.task}${d.next?'<div style="color:#828ba0;font-size:11px">→ '+d.next+'</div>':''}</td>
+   <td><span class="pill ${cls(d.status)}">${d.status}</span></td>
+   <td class="p-${d.prio}">${d.prio[0]}</td>
+   <td style="max-width:200px;color:#445">${d.impact||""}</td>
+   <td><button class="del" onclick="del(${o.i})" title="delete">×</button></td></tr>`}).join(""):'<tr><td colspan="7" class="empty">No matching entries</td></tr>';
+
+ renderProjects();
+}
+function exportCSV(){
+ let h=["Date","Project","Task","Status","Priority","Stakeholders","Impact","Next steps","Deadline"];
+ let q=v=>'"'+(v==null?"":(""+v).replace(/"/g,'""'))+'"';
+ let csv=[h.join(",")].concat(data.map(d=>[d.date,d.proj,d.task,d.status,d.prio,d.stake,d.impact,d.next,d.due].map(q).join(","))).join("\n");
+ let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="powergrid_worklog.csv";a.click();
+}
+async function loadCal(){
+ try{
+  if(typeof window.cowork==="undefined"||!window.cowork.callMcpTool){calllist.innerHTML='<div class="empty">Calendar shows in the desktop app</div>';return}
+  let now=new Date(),end=new Date();end.setDate(now.getDate()+30);
+  let r=await window.cowork.callMcpTool("mcp__0ac8f238-7e78-492f-bacc-4950786a6ee0__list_events",{startTime:now.toISOString(),endTime:end.toISOString(),pageSize:15,orderBy:"startTime"});
+  let o=r.structuredContent??JSON.parse(r.content[0].text);
+  let ev=(o.events||[]).filter(e=>e.eventType!=="BIRTHDAY");
+  if(!ev.length){calllist.innerHTML='<div class="empty">No upcoming events</div>';return}
+  calllist.innerHTML=ev.map(e=>{
+    let s=e.start.dateTime||e.start.date;let dt=new Date(s);
+    let ds=dt.toLocaleDateString("en-IN",{weekday:"short",day:"2-digit",month:"short"});
+    let ts=e.start.dateTime?dt.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}):"All day";
+    return `<div class="cal"><div class="d">${ds} · ${ts}</div>${e.summary||"(no title)"}${e.location?'<div style="color:#828ba0;font-size:11px">📍 '+e.location+'</div>':''}</div>`}).join("");
+ }catch(e){calllist.innerHTML='<div class="empty">Calendar unavailable</div>'}
+}
+initSelects();render();loadCal();initCloud();
+</script>
+</body>
+</html>
