@@ -174,7 +174,7 @@ const CFG={
     appId:"1:1044093676738:web:144abdc354f0cd9b899f5b"
   },
   docId:"arpit-main",   // keep this SAME on every device so they share data
-  passcode:""           // optional: set a word here to lock the page
+  passcode:"wifeislife"           // optional: set a word here to lock the page
 };
 /* passcode gate */
 (function(){ if(CFG.passcode){ if(sessionStorage.getItem("pg_ok")!=="1"){ var a=prompt("POWERGRID Tracker \u2014 enter passcode:"); if(a!==CFG.passcode){ document.documentElement.innerHTML="<body style=\"font-family:sans-serif;padding:48px;color:#333\">Access denied.</body>"; throw new Error("locked"); } sessionStorage.setItem("pg_ok","1"); } } })();
