@@ -104,7 +104,7 @@ tr:hover td{background:#f8fafe}
           <input id="np_name" placeholder="New project / initiative…">
           <div class="row3">
             <select id="np_prio"><option>High</option><option>Medium</option><option>Low</option></select>
-            <select id="np_status"><option>Not Started</option><option>In Progress</option><option>Ongoing</option><option>Pending</option><option>On Hold</option></select>
+            <select id="np_status"><option>Not Started</option><option>In Progress</option><option>Pending</option><option>On Hold</option></select>
             <input type="number" id="np_pct" min="0" max="100" placeholder="% done">
           </div>
           <input id="np_note" placeholder="Note (optional)">
@@ -187,6 +187,7 @@ function applyCloud(d){
   applying=true;
   if(d.worklog){data=d.worklog;localStorage.setItem(LS,JSON.stringify(data));}
   if(d.projects){PD=d.projects;localStorage.setItem(LSP,JSON.stringify(PD));}
+  if(normPD(PD)){localStorage.setItem(LSP,JSON.stringify(PD));setTimeout(pushCloud,600);}
   applying=false; lastSync=new Date();
   refreshProjSelects(); render(); setStatus("Synced \u2713","ok");
 }
@@ -236,18 +237,19 @@ const PROJECTS=[
  {n:"Penalty — Flowmore (SS-05)",s:"In Progress",p:45,pr:"Medium",u:"Recovery note drafting"},
  {n:"Recovery — Gerukamukh SO",s:"In Progress",p:40,pr:"Medium",u:"Proposal drafted"},
  {n:"Safety Vehicle In-Principle",s:"In Progress",p:30,pr:"Medium",u:"Draft note prepared"},
- {n:"Monthly Activity & Audits",s:"Ongoing",p:80,pr:"High",u:"Master tracker maintained"},
- {n:"Near Miss Reporting",s:"Ongoing",p:80,pr:"Medium",u:"Reports collated"},
+ {n:"Monthly Activity & Audits",s:"In Progress",p:80,pr:"High",u:"Master tracker maintained"},
+ {n:"Near Miss Reporting",s:"In Progress",p:80,pr:"Medium",u:"Reports collated"},
  {n:"Accident Study (11 Jun 26)",s:"Completed",p:100,pr:"High",u:"Root cause documented"},
  {n:"Electrical Safety Day 2026",s:"In Progress",p:60,pr:"High",u:"Material being finalised"},
- {n:"Safety Training Presentations",s:"Ongoing",p:70,pr:"Medium",u:"Lecture series & PPTs"},
- {n:"Other / Admin",s:"Ongoing",p:0,pr:"Low",u:""}
+ {n:"Safety Training Presentations",s:"In Progress",p:70,pr:"Medium",u:"Lecture series & PPTs"},
+ {n:"Other / Admin",s:"In Progress",p:0,pr:"Low",u:""}
 ];
 // ---- live project state (saved on device) ----
 const LSP="pg_proj_v2";
 function todayStr(){return new Date().toISOString().slice(0,10)}
 function seedProj(){let active=[],done=[];PROJECTS.forEach((p,i)=>{if(p.n=="Other / Admin")return;let o={id:"s"+i,n:p.n,pr:p.pr,p:p.p,s:p.s,u:p.u};if(p.s=="Completed"){o.done=todayStr();done.push(o)}else active.push(o)});return{active,done}}
-function loadProj(){try{let d=JSON.parse(localStorage.getItem(LSP));if(d&&d.active)return d}catch(e){}let s=seedProj();localStorage.setItem(LSP,JSON.stringify(s));return s}
+function normPD(pd){let ch=false;(pd.active||[]).concat(pd.done||[]).forEach(function(p){if(p.s==="Ongoing"){p.s="In Progress";ch=true}});return ch}
+function loadProj(){let d;try{d=JSON.parse(localStorage.getItem(LSP))}catch(e){}if(!(d&&d.active))d=seedProj();normPD(d);localStorage.setItem(LSP,JSON.stringify(d));return d}
 let PD=loadProj();
 function saveProj(){localStorage.setItem(LSP,JSON.stringify(PD));pushCloud()}
 const PW={High:0,Medium:1,Low:2};
@@ -282,7 +284,7 @@ function renderProjects(){
    </div>
    <div class="pctl">
      <select class="mini p-${p.pr}" onchange="setPrio('${p.id}',this.value)">${opt(["High","Medium","Low"],p.pr)}</select>
-     <select class="mini" onchange="setStat('${p.id}',this.value)">${opt(["Not Started","In Progress","Ongoing","Pending","On Hold"],p.s)}</select>
+     <select class="mini" onchange="setStat('${p.id}',this.value)">${opt(["Not Started","In Progress","Pending","On Hold"],p.s)}</select>
      <button class="cbtn" onclick="completeProj('${p.id}')">✓ Done</button>
    </div>
    <input class="notein" value="${esc(p.u)}" placeholder="✎ remark / update for self-reference…" onchange="setNote('${p.id}',this.value)">
